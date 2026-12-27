@@ -1,5 +1,7 @@
 # TG WS Proxy для Android
 
+[Скачать APK для Android](https://github.com/natriy-pixel/tgwsandroid/releases/latest) · [Сборки и тесты](https://github.com/natriy-pixel/tgwsandroid/actions)
+
 Неофициальный порт [Flowseal/tg-ws-proxy 1.12.0](https://github.com/Flowseal/tg-ws-proxy/tree/22e3bb1). Сохранены Python-ядро в `proxy/`, история проекта и лицензия MIT. Интерфейс и служба Android находятся в `app/`.
 
 ## Подключение
@@ -29,4 +31,3 @@ pip install httpx==0.28.1 h2==4.2.0 cryptography==42.0.8
 PYTHONPATH=.:app/src/main/python python app/smoke.py
 ```
 
-[Документация исходного проекта](docs/README.md)
