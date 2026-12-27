@@ -25,3 +25,9 @@ Desktop.ini
 .DS_Store
 
 /icon.icns
+
+.gradle/
+local.properties
+*.jks
+*.keystore
+*.apk
