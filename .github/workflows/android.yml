@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths: ["app/**", "proxy/**", "settings.gradle", ".github/workflows/android.yml"]
 permissions:
   contents: read
 jobs:
@@ -23,6 +24,7 @@ jobs:
           gradle-version: '8.10.2'
       - run: |
           pip install httpx==0.28.1 h2==4.2.0 cryptography==42.0.8
+          python -m unittest discover
           PYTHONPATH=.:app/src/main/python python app/smoke.py
           gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,41 @@
+name: Publish Android APK
+on:
+  workflow_run:
+    workflows: [Android]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Android run ID
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify source and fetch tested artifact
+        run: |
+          set -eu
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+          jq -e '.conclusion=="success" and .head_branch=="main" and .event=="push" and .path==".github/workflows/android.yml"' "$RUNNER_TEMP/run.json"
+          echo "SOURCE=$(jq -r .head_sha "$RUNNER_TEMP/run.json")" >> "$GITHUB_ENV"
+          gh run download "$RUN_ID" -n TgWsAndroid -D "$RUNNER_TEMP/apk"
+          cp "$RUNNER_TEMP/apk/app-debug.apk" TgWsAndroid.apk
+      - name: Publish with installation instructions
+        run: |
+          set -eu
+          tag="android-$RUN_ID"
+          sed '/^## Сборка/,$d' README.md | sed "s@latest/download/@download/$tag/@" > notes.md
+          printf '\n### Контрольная сумма SHA-256\n\n`%s`\n' "$(sha256sum TgWsAndroid.apk | cut -d' ' -f1)" >> notes.md
+          gh release create "$tag" TgWsAndroid.apk --target "$SOURCE" --title "TG WS Proxy для Android · $RUN_ID" --notes-file notes.md --latest
