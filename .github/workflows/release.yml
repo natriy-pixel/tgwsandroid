@@ -38,4 +38,4 @@ jobs:
           tag="android-$RUN_ID"
           sed '/^## Сборка/,$d' README.md | sed "s@latest/download/@download/$tag/@" > notes.md
           printf '\n### Контрольная сумма SHA-256\n\n`%s`\n' "$(sha256sum TgWsAndroid.apk | cut -d' ' -f1)" >> notes.md
-          gh release create "$tag" TgWsAndroid.apk --target "$SOURCE" --title "TG WS Proxy для Android · $RUN_ID" --notes-file notes.md --latest
+          gh release create "$tag" TgWsAndroid.apk --target "$SOURCE" --title "TG WS Proxy · Mobile 2 · Android" --notes-file notes.md --latest

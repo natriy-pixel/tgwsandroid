@@ -32,6 +32,13 @@ class _WsPool:
     async def get(self, dc: int, is_media: bool, *, is_test_dc: bool = False
                   ) -> Optional[RawWebSocket]:
         target_ip = proxy_config.dc_redirects.get(dc)
+        if target_ip and proxy_config.on_demand:
+            try:
+                return await asyncio.wait_for(self._connect_one(
+                    target_ip, ws_domains(dc, is_media),
+                    WS_PATH_TEST if is_test_dc else WS_PATH), 3)
+            except asyncio.TimeoutError:
+                return None
         if not target_ip or proxy_config.pool_size <= 0:
             return None
         key = (dc, is_media, is_test_dc)

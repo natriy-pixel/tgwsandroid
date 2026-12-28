@@ -387,7 +387,7 @@ _server_stop_event = None
 _client_tasks: Dict[asyncio.Task, asyncio.StreamWriter] = {}
 
 
-async def _run(stop_event: Optional[asyncio.Event] = None):
+async def _run(stop_event: Optional[asyncio.Event] = None, on_ready=None):
     global _server_instance, _server_stop_event, cf_h2_pool
     if stop_event is not None and stop_event.is_set():
         return
@@ -406,7 +406,7 @@ async def _run(stop_event: Optional[asyncio.Event] = None):
     user_cf_domains = proxy_config.cfproxy_user_domains
     if user_cf_domains:
         balancer.update_domains_list(user_cf_domains)
-    else:
+    elif proxy_config.fallback_cfproxy:
         start_cfproxy_domain_refresh()
 
     secret_bytes = bytes.fromhex(proxy_config.secret)
@@ -438,6 +438,8 @@ async def _run(stop_event: Optional[asyncio.Event] = None):
 
     server = await loop.create_server(client_protocol, proxy_config.host, proxy_config.port)
     _server_instance = server
+    if on_ready:
+        on_ready()
 
     for sock in server.sockets:
         try:
@@ -490,7 +492,7 @@ async def _run(stop_event: Optional[asyncio.Event] = None):
         next_tick = time.monotonic() + 5
         try:
             while True:
-                await asyncio.sleep(5)
+                await asyncio.sleep(5 if log.isEnabledFor(logging.INFO) else 300)
                 now = time.monotonic()
                 if log.isEnabledFor(logging.DEBUG):
                     if now - next_tick >= .25:

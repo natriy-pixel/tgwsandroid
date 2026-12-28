@@ -67,6 +67,7 @@ class ProxyConfig:
     dc_redirects: Dict[int, str] = field(default_factory=lambda: {2: '149.154.167.220', 4: '149.154.167.220'})
     buffer_size: int = 256 * 1024
     pool_size: int = 4
+    on_demand: bool = False
     fallback_cfproxy: bool = True
     cfproxy_user_domains: List[str] = field(default_factory=list)
     cfproxy_worker_domains: List[str] = field(default_factory=list)
@@ -224,3 +225,7 @@ def parse_dc_ip_list(dc_ip_list: List[str]) -> Dict[int, str]:
             raise err from None
         dc_redirects[dc_n] = ip_s
     return dc_redirects
+
+
+def stop_cfproxy_domain_refresh() -> None:
+    _refresh_stop.set()

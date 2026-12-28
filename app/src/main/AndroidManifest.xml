@@ -3,7 +3,8 @@
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
- <application android:allowBackup="false" android:label="TG WS Proxy" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:icon="@drawable/launcher" android:roundIcon="@drawable/launcher" android:allowBackup="false" android:label="TG WS Proxy" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name=".SettingsActivity" android:exported="false"/>
   <activity android:name=".MainActivity" android:exported="true">
    <intent-filter>
     <action android:name="android.intent.action.MAIN"/>

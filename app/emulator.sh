@@ -22,11 +22,21 @@ await_button() {
     adb logcat -d -s TGWS:E AndroidRuntime:E python.stderr:E >&2
     return 1
 }
+pos=$(await_button Настройки)
+adb shell input tap $pos
+pos=$(await_button 1443)
+adb shell input tap $pos
+adb shell input keyevent KEYCODE_MOVE_END KEYCODE_DEL KEYCODE_DEL KEYCODE_DEL KEYCODE_DEL
+adb shell input text 2443
+await_button 2443
+pos=$(await_button Сохранить)
+adb shell input tap $pos
+await_button '127.0.0.1  ·  2443  ·  Экономия'
 for cycle in 1 2; do
     pos=$(await_button Запустить)
     adb shell input tap $pos
     await_button 'Подключить в Telegram'
-    adb shell 'echo test | toybox nc -w 2 127.0.0.1 1443' || adb shell 'ss -ltn | grep 127.0.0.1:1443'
+    adb shell 'echo test | toybox nc -w 2 127.0.0.1 2443' || adb shell 'ss -ltn | grep 127.0.0.1:2443'
     pos=$(await_button Остановить)
     adb shell input tap $pos
     await_button Запустить
